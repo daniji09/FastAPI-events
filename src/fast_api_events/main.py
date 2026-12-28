@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Body, Path
 from pydantic import BaseModel, HttpUrl, Field, EmailStr
 from enum import StrEnum
+from typing import Annotated
 
 app = FastAPI()
 
@@ -40,7 +41,44 @@ async def list_users():
     return {"users": USERS}
 
 @app.post("/users")
-async def create_user(user: User):
+async def create_user(user: Annotated[User, Body(
+    openapi_examples={
+        "normal":{
+            "summary": "A normal example.",
+            "description": "A normal User that is valid for adding into the platform.",
+            "value": {
+                "username": "daniji09",
+                "name": "Da", 
+                "surnames": "Jiménez Caballero", 
+                "email": "daanieljimenezc@gmail.com", 
+                "age": 22, 
+                "phone": "610000000", 
+                "notifications": False,
+                "preferred_cities": ["Madrid"],
+                "profile_picture": {
+                        "url": "https://example.com/",
+                        "name": "daniji09 profile picture"
+                    },
+                "membership": UserMembership.standard
+            }
+        },
+        "invalid":{
+            "summary": "An invalid example.",
+            "description": "An invalid User that must not be added to the platform.",
+            "value": {
+                "username": "d",
+                "name": "Daniel", 
+                "email": "??daanieljimenezc@gmail.2...2..2.2.2a", 
+                "age": 250, 
+                "phone": "610000000", 
+                "notifications": False,
+                "preferred_cities": ["Madrid"],
+                "profile_picture": None,
+                "membership": UserMembership.standard
+            }
+        }
+    }
+)]):
     USERS.append(user.model_dump())
     return user
 
@@ -62,14 +100,80 @@ async def create_user_alt(username: str, name: str, surnames: str, email: str, a
     return USERS[-1]
 
 @app.put("/users/{username}")
-async def update_user(username: str, user: User):
+async def update_user(
+    username: Annotated[str, Path(
+        openapi_examples={
+            "normal":{
+                "summary": "A normal example.",
+                "description": "A normal username that is valid for editing its information in the platform.",
+                "value": "daniji09",
+            },
+            "invalid":{
+                "summary": "An invalid example.",
+                "description": "An invalid username which information must not be edited in the platform.",
+                "value": "d",
+            }
+        }
+    )], 
+    user: Annotated[User, Body(
+        openapi_examples={
+            "normal":{
+                "summary": "A normal example.",
+                "description": "A normal User that is valid for editing its information in the platform.",
+                "value": {
+                    "username": "daniji09",
+                    "name": "Da", 
+                    "surnames": "Jiménez Caballero", 
+                    "email": "daanieljimenezc@gmail.com", 
+                    "age": 22, 
+                    "phone": "610000000", 
+                    "notifications": False,
+                    "preferred_cities": ["Madrid"],
+                    "profile_picture": {
+                            "url": "https://example.com/",
+                            "name": "daniji09 profile picture"
+                        },
+                    "membership": UserMembership.standard
+                }
+            },
+            "invalid":{
+                "summary": "An invalid example.",
+                "description": "An invalid User which information must not be edited in the platform.",
+                "value": {
+                    "username": "d",
+                    "name": "Daniel", 
+                    "email": "??daanieljimenezc@gmail.2...2..2.2.2a", 
+                    "age": 250, 
+                    "phone": "610000000", 
+                    "notifications": False,
+                    "preferred_cities": ["Madrid"],
+                    "profile_picture": None,
+                    "membership": UserMembership.standard
+                }
+            }
+        }
+    )]
+):
     for i, u in enumerate(USERS):
         if u["username"] == username:
             USERS[i] = user.model_dump()
             return USERS[i]
         
 @app.delete("/users/{username}")
-async def delete_user(username: str):
+async def delete_user(username: Annotated[str, Path(
+    openapi_examples={
+        "normal":{
+            "summary": "A normal example.",
+            "description": "A normal username that is valid for deleting from the platform.",
+            "value": "daniji09",
+        },
+        "invalid":{
+            "summary": "An invalid example.",
+            "description": "An invalid username which must not be deleted from the platform.",
+            "value": "d",
+        }
+    }
+)]):
     for i, u in enumerate(USERS):
         if u["username"] == username:
             USERS.pop(i)
