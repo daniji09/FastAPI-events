@@ -2,6 +2,7 @@ from fastapi import FastAPI, Body, Path
 from pydantic import BaseModel, HttpUrl, Field, EmailStr
 from enum import StrEnum
 from typing import Annotated
+from uuid import UUID
 
 app = FastAPI()
 
@@ -21,6 +22,7 @@ class Image(BaseModel):
 
 # Users model
 class User(BaseModel):
+    uid: UUID = Field(title='UID', description="User's ID")
     username: str = Field(title="Username", description="User's username, used as ID.", max_length=30, min_length=3)
     name: str = Field(title="Name", description="User's name for identification.", max_length=100, min_length=2)
     surnames: str = Field(title="Surnames", description="User's surname(s) for identification.", max_length=300, min_length=2)
@@ -47,8 +49,9 @@ async def create_user(user: Annotated[User, Body(
             "summary": "A normal example.",
             "description": "A normal User that is valid for adding into the platform.",
             "value": {
+                "uid": "550e8400-e29b-41d4-a716-446655440000",
                 "username": "daniji09",
-                "name": "Da", 
+                "name": "Daniel", 
                 "surnames": "Jiménez Caballero", 
                 "email": "daanieljimenezc@gmail.com", 
                 "age": 22, 
@@ -66,6 +69,7 @@ async def create_user(user: Annotated[User, Body(
             "summary": "An invalid example.",
             "description": "An invalid User that must not be added to the platform.",
             "value": {
+                "uid": "0",
                 "username": "d",
                 "name": "Daniel", 
                 "email": "??daanieljimenezc@gmail.2...2..2.2.2a", 
@@ -83,9 +87,10 @@ async def create_user(user: Annotated[User, Body(
     return user
 
 # This endpoint will be deleted: it will be used for creating users and for practicing path and query params.
-@app.post("/users-test/{name}")
-async def create_user_alt(username: str, name: str, surnames: str, email: str, age: int, membership: UserMembership):
+@app.post("/users-test/{uid}")
+async def create_user_alt(uid: UUID, username: str, name: str, surnames: str, email: str, age: int, membership: UserMembership):
     USERS.append({
+        "uid": uid,
         "username": username,
         "name": name, 
         "surnames": surnames, 
@@ -99,18 +104,18 @@ async def create_user_alt(username: str, name: str, surnames: str, email: str, a
         })
     return USERS[-1]
 
-@app.put("/users/{username}")
+@app.put("/users/{uid}")
 async def update_user(
-    username: Annotated[str, Path(
+    uid: Annotated[UUID, Path(
         openapi_examples={
             "normal":{
                 "summary": "A normal example.",
-                "description": "A normal username that is valid for editing its information in the platform.",
-                "value": "daniji09",
+                "description": "A normal uid that is valid for editing its information in the platform.",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
             },
             "invalid":{
                 "summary": "An invalid example.",
-                "description": "An invalid username which information must not be edited in the platform.",
+                "description": "An invalid uid which information must not be edited in the platform.",
                 "value": "d",
             }
         }
@@ -121,8 +126,9 @@ async def update_user(
                 "summary": "A normal example.",
                 "description": "A normal User that is valid for editing its information in the platform.",
                 "value": {
+                    "uid": "550e8400-e29b-41d4-a716-446655440000",
                     "username": "daniji09",
-                    "name": "Da", 
+                    "name": "Daniel", 
                     "surnames": "Jiménez Caballero", 
                     "email": "daanieljimenezc@gmail.com", 
                     "age": 22, 
@@ -140,6 +146,7 @@ async def update_user(
                 "summary": "An invalid example.",
                 "description": "An invalid User which information must not be edited in the platform.",
                 "value": {
+                    "uid": 0,
                     "username": "d",
                     "name": "Daniel", 
                     "email": "??daanieljimenezc@gmail.2...2..2.2.2a", 
@@ -155,26 +162,26 @@ async def update_user(
     )]
 ):
     for i, u in enumerate(USERS):
-        if u["username"] == username:
+        if u["uid"] == uid:
             USERS[i] = user.model_dump()
             return USERS[i]
         
-@app.delete("/users/{username}")
-async def delete_user(username: Annotated[str, Path(
+@app.delete("/users/{uid}")
+async def delete_user(uid: Annotated[UUID, Path(
     openapi_examples={
         "normal":{
             "summary": "A normal example.",
-            "description": "A normal username that is valid for deleting from the platform.",
-            "value": "daniji09",
+            "description": "A normal uid that is valid for deleting from the platform.",
+            "value": "550e8400-e29b-41d4-a716-446655440000",
         },
         "invalid":{
             "summary": "An invalid example.",
-            "description": "An invalid username which must not be deleted from the platform.",
+            "description": "An invalid uid which must not be deleted from the platform.",
             "value": "d",
         }
     }
 )]):
     for i, u in enumerate(USERS):
-        if u["username"] == username:
+        if u["uid"] == uid:
             USERS.pop(i)
             return {}
