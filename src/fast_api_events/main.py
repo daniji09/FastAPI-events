@@ -39,7 +39,7 @@ async def root():
     return {"message": "Hello World"}
 
 @app.get("/users")
-async def list_users():
+async def list_users() -> dict[str, list[User]]:
     return {"users": USERS}
 
 @app.post("/users")
@@ -82,13 +82,13 @@ async def create_user(user: Annotated[User, Body(
             }
         }
     }
-)]):
+)]) -> User:
     USERS.append(user.model_dump())
     return user
 
 # This endpoint will be deleted: it will be used for creating users and for practicing path and query params.
-@app.post("/users-test/{uid}")
-async def create_user_alt(uid: UUID, username: str, name: str, surnames: str, email: str, age: int, membership: UserMembership):
+@app.post("/users-test/{uid}") 
+async def create_user_alt(uid: UUID, username: str, name: str, surnames: str, email: str, age: int, membership: UserMembership) -> User:
     USERS.append({
         "uid": uid,
         "username": username,
@@ -160,7 +160,7 @@ async def update_user(
             }
         }
     )]
-):
+) -> User:
     for i, u in enumerate(USERS):
         if u["uid"] == uid:
             USERS[i] = user.model_dump()
@@ -180,7 +180,7 @@ async def delete_user(uid: Annotated[UUID, Path(
             "value": "d",
         }
     }
-)]):
+)]) -> None:
     for i, u in enumerate(USERS):
         if u["uid"] == uid:
             USERS.pop(i)

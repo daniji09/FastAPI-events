@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "email-validator>=2.4.0",
     "fastapi[standard]>=0.169.0",
 ]
 
