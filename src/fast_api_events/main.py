@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Body, Path
+from fastapi import FastAPI, Body, Path, status
 from pydantic import BaseModel, HttpUrl, Field, EmailStr
 from enum import StrEnum
 from typing import Annotated
@@ -38,11 +38,11 @@ class User(BaseModel):
 async def root():
     return {"message": "Hello World"}
 
-@app.get("/users")
+@app.get("/users", status_code=status.HTTP_200_OK)
 async def list_users() -> dict[str, list[User]]:
     return {"users": USERS}
 
-@app.post("/users")
+@app.post("/users", status_code=status.HTTP_201_CREATED)
 async def create_user(user: Annotated[User, Body(
     openapi_examples={
         "normal":{
@@ -87,7 +87,7 @@ async def create_user(user: Annotated[User, Body(
     return user
 
 # This endpoint will be deleted: it will be used for creating users and for practicing path and query params.
-@app.post("/users-test/{uid}") 
+@app.post("/users-test/{uid}", status_code=status.HTTP_201_CREATED) 
 async def create_user_alt(uid: UUID, username: str, name: str, surnames: str, email: str, age: int, membership: UserMembership) -> User:
     USERS.append({
         "uid": uid,
@@ -104,7 +104,7 @@ async def create_user_alt(uid: UUID, username: str, name: str, surnames: str, em
         })
     return USERS[-1]
 
-@app.put("/users/{uid}")
+@app.put("/users/{uid}", status_code=status.HTTP_200_OK)
 async def update_user(
     uid: Annotated[UUID, Path(
         openapi_examples={
@@ -166,7 +166,7 @@ async def update_user(
             USERS[i] = user.model_dump()
             return USERS[i]
         
-@app.delete("/users/{uid}")
+@app.delete("/users/{uid}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(uid: Annotated[UUID, Path(
     openapi_examples={
         "normal":{
