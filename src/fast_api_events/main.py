@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Body, Path, status
+from fastapi import FastAPI, Body, Path, status, HTTPException
 from pydantic import BaseModel, HttpUrl, Field, EmailStr
 from enum import StrEnum
 from typing import Annotated
@@ -41,6 +41,26 @@ async def root():
 @app.get("/users", status_code=status.HTTP_200_OK)
 async def list_users() -> dict[str, list[User]]:
     return {"users": USERS}
+
+@app.get("/users/{uid}", status_code=status.HTTP_200_OK)
+async def get_user(uid: Annotated[UUID, Path(
+        openapi_examples={
+            "normal":{
+                "summary": "A normal example.",
+                "description": "A normal uid that is valid for editing its information in the platform.",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+            },
+            "invalid":{
+                "summary": "An invalid example.",
+                "description": "An invalid uid which information must not be edited in the platform.",
+                "value": "d",
+            }
+        }
+    )],) -> User:
+    for u in USERS:
+        if u["uid"] == uid:
+            return u
+    raise HTTPException(status_code=404, detail=f"User {uid} not found.")
 
 @app.post("/users", status_code=status.HTTP_201_CREATED)
 async def create_user(user: Annotated[User, Body(
@@ -165,6 +185,7 @@ async def update_user(
         if u["uid"] == uid:
             USERS[i] = user.model_dump()
             return USERS[i]
+    raise HTTPException(status_code=404, detail=f"User {uid} not found.")
         
 @app.delete("/users/{uid}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(uid: Annotated[UUID, Path(
@@ -185,3 +206,4 @@ async def delete_user(uid: Annotated[UUID, Path(
         if u["uid"] == uid:
             USERS.pop(i)
             return {}
+    raise HTTPException(status_code=404, detail=f"User {uid} not found.")
